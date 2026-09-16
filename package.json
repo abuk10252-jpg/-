@@ -1,5 +1,6 @@
 {
-  "name": "app-template",
+  "name": "mueen-study-hub",
+  "description": "معين — Arabic study assistant and task hub built with Expo and WebDev",
   "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
