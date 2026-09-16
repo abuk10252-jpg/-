@@ -37,11 +37,11 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>مركز العمل</Text>
+            <Text style={styles.eyebrow}>معين — مساعدك الدراسي</Text>
             <Text style={styles.title}>شنو عليك اليوم؟</Text>
             <Text style={styles.subtitle}>رتّب يومك من مكان واحد.</Text>
           </View>
-          <View style={styles.avatar}><Text style={styles.avatarText}>و</Text></View>
+          <View style={styles.avatar}><Text style={styles.avatarText}>م</Text></View>
         </View>
 
         <View style={styles.statusBanner}>

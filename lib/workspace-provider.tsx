@@ -3,7 +3,7 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 
 export type TaskSource = "يدوي" | "تيليجرام" | "واتساب" | "ملف";
 export type TaskPriority = "عاجل" | "مهم" | "عادي";
-export type WorkspaceTask = { id: string; title: string; source: TaskSource; priority: TaskPriority; due: string; done: boolean; createdAt: string };
+export type WorkspaceTask = { id: string; title: string; source: TaskSource; priority: TaskPriority; due: string; done: boolean; createdAt: string; repeat?: "daily" | "weekly" | "none"; imageUri?: string };
 export type RemoteTelegramTask = { id: number; title: string; priority: string; due: string; done: boolean; source?: string; createdAt: Date | string };
 export type ScheduleItem = { id: string; title: string; time: string; note?: string };
 export type WorkspaceFile = { id: string; name: string; size?: number; mimeType?: string | null; addedAt: string; pagesRead?: number; totalPages?: number; subject?: string };
@@ -46,7 +46,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const value = useMemo<WorkspaceContextValue>(() => ({
     hydrated, tasks, schedules, files, studySessions,
     addTask: (task) => setTasks((current) => [{ ...task, id: makeId(), done: false, createdAt: new Date().toISOString() }, ...current]),
-    toggleTask: (id) => setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task)),
+    toggleTask: (id) => setTasks((current) => current.flatMap((task) => { if (task.id !== id) return [task]; if (task.done) return [{ ...task, done: false }]; const next = task.repeat === "daily" ? { ...task, id: makeId(), due: "غداً", done: false, createdAt: new Date().toISOString() } : task.repeat === "weekly" ? { ...task, id: makeId(), due: "الأسبوع القادم", done: false, createdAt: new Date().toISOString() } : null; return [{ ...task, done: true }, ...(next ? [next] : [])]; })),
     mergeTelegramTasks: (remoteTasks) => {
       const mapped = remoteTasks.map<WorkspaceTask>((task) => ({ id: `telegram-${task.id}`, title: task.title, source: task.source === "واتساب" ? "واتساب" : "تيليجرام", priority: task.priority === "عاجل" || task.priority === "مهم" ? task.priority : "عادي", due: task.due, done: task.done, createdAt: task.createdAt instanceof Date ? task.createdAt.toISOString() : task.createdAt }));
       setTasks((current) => [...current.filter((task) => !task.id.startsWith("telegram-")), ...mapped]);

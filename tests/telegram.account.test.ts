@@ -13,4 +13,8 @@ describe("Telegram account session security", () => {
   it("rejects malformed session ciphertext", () => {
     expect(() => decryptSession("not-a-session")).toThrow("Invalid Telegram session");
   });
+
+  it("uses a different ciphertext for the same session on each encryption", () => {
+    expect(encryptSession("same-session")).not.toBe(encryptSession("same-session"));
+  });
 });

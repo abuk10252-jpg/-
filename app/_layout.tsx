@@ -17,6 +17,7 @@ export default function RootLayout() {
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="telegram" options={{ headerShown: false }} />
+            <Stack.Screen name="assistant" options={{ headerShown: false }} />
             <Stack.Screen name="oauth/callback" options={{ headerShown: false }} />
           </Stack>
           <StatusBar style="dark" />

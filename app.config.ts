@@ -2,12 +2,12 @@ import "./scripts/load-env.js";
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
-  name: "وصل — مركز العمل",
-  slug: "wasel-task-hub",
+  name: "معين — مساعد المذاكرة والمهام",
+  slug: "mueen-study-hub",
   version: "1.0.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
-  scheme: "waseltaskhub",
+  scheme: "mueenstudyhub",
   userInterfaceStyle: "light",
   newArchEnabled: true,
   ios: {

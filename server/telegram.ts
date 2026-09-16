@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Express, Request, Response } from "express";
-import { createTelegramTask, upsertTelegramSource } from "./db";
+import { createTelegramTask, disconnectTelegramAccount, upsertTelegramSource } from "./db";
 import { ENV } from "./_core/env";
 
 type TelegramMessage = { message_id: number; text?: string; caption?: string; chat: { id: number; type: string; title?: string; username?: string; first_name?: string } };
@@ -27,12 +27,13 @@ function isValidTelegramSecret(value: string | undefined) { const expected = get
 async function handleTelegramWebhook(req: Request, res: Response) {
   if (!isValidTelegramSecret(req.header("X-Telegram-Bot-Api-Secret-Token"))) { res.status(401).json({ ok: false }); return; }
   const update = req.body as TelegramUpdate; const message = getUpdateMessage(update);
-  if (message?.text && /^\/(start|help)(?:@\w+)?$/i.test(message.text.trim())) { if (message.chat.type === "private") await sendTelegramMessage(String(message.chat.id), "أرسل المهمة مباشرة. مثال: اقرأ الفصل 2 #مهم موعد: غداً 10 صباحاً"); res.status(200).json({ ok: true, action: "help" }); return; }
+  if (message?.text && /^\/(start|help)(?:@\w+)?$/i.test(message.text.trim())) { if (message.chat.type === "private") await sendTelegramMessage(String(message.chat.id), "أرسل المهمة مباشرة. مثال: اقرأ الفصل 2 #مهم موعد: غداً 10 صباحاً\nولفصل حساب معين أرسل /disconnect"); res.status(200).json({ ok: true, action: "help" }); return; }
+  if (message?.text && /^\/disconnect(?:@\w+)?$/i.test(message.text.trim())) { if (message.chat.type === "private") { await disconnectTelegramAccount(ENV.ownerOpenId); await sendTelegramMessage(String(message.chat.id), "تم فصل حساب Telegram عن معين وحذف جلسة الربط. يمكنك إعادة الربط من التطبيق في أي وقت."); } res.status(200).json({ ok: true, action: "disconnected" }); return; }
   const parsed = parseTelegramTask(update); if (!parsed) { res.status(200).json({ ok: true, action: "ignored" }); return; }
   const source = await upsertTelegramSource({ ownerOpenId: ENV.ownerOpenId, chatId: parsed.chatId, title: parsed.sourceTitle, type: parsed.sourceType, enabled: true });
   if (source && source.enabled === false) { res.status(200).json({ ok: true, action: "disabled_source" }); return; }
   const task = await createTelegramTask({ ownerOpenId: ENV.ownerOpenId, messageKey: parsed.messageKey, chatId: parsed.chatId, messageId: parsed.messageId, title: parsed.title, priority: parsed.priority, due: parsed.due, done: false });
-  if (message?.chat.type === "private") await sendTelegramMessage(parsed.chatId, `تمت إضافة المهمة إلى وصل: ${task?.title ?? parsed.title}`);
+  if (message?.chat.type === "private") await sendTelegramMessage(parsed.chatId, `تمت إضافة المهمة إلى معين: ${task?.title ?? parsed.title}`);
   res.status(200).json({ ok: true, action: "created", source: parsed.sourceTitle });
 }
 export function registerTelegramRoutes(app: Express) { app.post("/api/telegram/webhook", (req, res) => { handleTelegramWebhook(req, res).catch((error) => { console.error("[Telegram] webhook failed:", error instanceof Error ? error.message : "unknown error"); res.status(200).json({ ok: false }); }); }); }
