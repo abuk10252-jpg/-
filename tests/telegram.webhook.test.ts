@@ -18,8 +18,8 @@ describe("Telegram webhook parsing", () => {
     });
   });
 
-  it("ignores group messages and bot help commands", () => {
-    expect(parseTelegramTask({ update_id: 1, message: { message_id: 1, chat: { id: 1, type: "group" }, text: "مهمة" } })).toBeNull();
+  it("accepts group messages and ignores bot help commands", () => {
+    expect(parseTelegramTask({ update_id: 1, message: { message_id: 1, chat: { id: 1, type: "group" }, text: "مهمة" } })).toMatchObject({ sourceType: "group", title: "مهمة" });
     expect(parseTelegramTask({ update_id: 2, message: { message_id: 2, chat: { id: 2, type: "private" }, text: "/start" } })).toBeNull();
   });
 });

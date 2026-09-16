@@ -1,11 +1,12 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { router } from "expo-router";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ScreenContainer } from "@/components/screen-container";
 import { useAuth } from "@/hooks/use-auth";
 import { startOAuthLogin } from "@/constants/oauth";
 
-const showTelegramGuide = () => Alert.alert("ربط تيليجرام", "للتفعيل الفعلي: أنشئ بوتاً عبر BotFather، ثم أضف رمز الوصول (Bot Token) في إعدادات الربط الآمنة. بعدها يُحدد هذا التطبيق القنوات التي يستقبل منها المهام.", [{ text: "حسنًا" }]);
+const showTelegramGuide = () => router.push("/telegram");
 const showWhatsAppGuide = () => Alert.alert("ربط واتساب للأعمال", "هذا الربط يحتاج حساب WhatsApp Business Platform ورقم أعمال مُتحققاً، إضافة إلى رمز وصول ورابط استقبال رسمي. لا تستخدم نسخة واتساب الشخصية أو تشارك رمزاً في الدردشة.", [{ text: "حسنًا" }]);
 
 function ConnectionCard({ name, description, icon, color, onPress }: { name: string; description: string; icon: keyof typeof MaterialIcons.glyphMap; color: string; onPress: () => void }) {
@@ -24,7 +25,7 @@ export default function SettingsScreen() {
         <View style={styles.syncCard}><View style={styles.syncIcon}><MaterialIcons name={isAuthenticated ? "cloud-done" : "cloud-off"} size={22} color="#206A5D" /></View><View style={styles.syncCopy}><Text style={styles.syncTitle}>{loading ? "جارٍ التحقق…" : isAuthenticated ? "المزامنة السحابية مفعّلة" : "سجّل الدخول للمزامنة"}</Text><Text style={styles.syncText}>{isAuthenticated ? "ستظهر مهام تيليجرام تلقائياً داخل التطبيق." : "تسجيل الدخول يربط مهام البوت بمساحتك الخاصة."}</Text></View>{!isAuthenticated && <Pressable onPress={handleLogin} style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}><Text style={styles.loginText}>دخول</Text></Pressable>}</View>
 
         <Text style={styles.sectionTitle}>الحسابات والقنوات</Text>
-        <ConnectionCard name="تيليجرام" description="استقبال رسائل القنوات أو البوت وتحويلها إلى مهام" icon="send" color="#229ED9" onPress={showTelegramGuide} />
+        <ConnectionCard name="تيليجرام" description="اربط حسابك واختر القنوات والمجموعات وكلمات التركيز" icon="send" color="#229ED9" onPress={showTelegramGuide} />
         <ConnectionCard name="واتساب للأعمال" description="تنظيم طلبات ورسائل العملاء عبر واجهة الأعمال الرسمية" icon="chat" color="#25D366" onPress={showWhatsAppGuide} />
 
         <Text style={styles.sectionTitle}>طريقة العمل</Text>

@@ -8,6 +8,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { registerTelegramRoutes, setTelegramWebhook } from "../telegram";
+import { registerWhatsAppRoutes } from "../whatsapp";
 import { ENV } from "./env";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -48,6 +49,7 @@ async function startServer() {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerTelegramRoutes(app);
+  registerWhatsAppRoutes(app);
 
   app.get("/api/health", (_req, res) => res.json({ ok: true, timestamp: Date.now() }));
 

@@ -16,6 +16,7 @@ export default function RootLayout() {
           <TelegramTaskSync />
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="telegram" options={{ headerShown: false }} />
             <Stack.Screen name="oauth/callback" options={{ headerShown: false }} />
           </Stack>
           <StatusBar style="dark" />
